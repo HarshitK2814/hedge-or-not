@@ -1,4 +1,11 @@
-# P6 status: Hedge or Not? — COMPLETE (2026-10-13)
+# P6 status: FX input-delay experiment (2026-12-01)
+
+Computed 124 common months, 40 fixed rule/delay/cost cases. No risk-order
+reversals; 15.8% of dynamic targets change at 20 days. Exploratory hypothetical
+availability on revised cached inputs. See research/fx_delay_results.md and
+research/fx_delay_execution.md for verification/review status.
+
+## Archived status (2026-10-13; later v2 notes are historical)
 
 Locked test 2017-24 (prereg hash `251c14117a04`):
 - Replication: our 3-signal rule vs the real fund's hedge effect (DDWM - DWM) corr 0.919, TE 1.6%; time-varying

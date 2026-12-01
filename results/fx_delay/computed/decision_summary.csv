@@ -1,0 +1,9 @@
+delay_bdays,rule,currency_months,changed_vs_zero,changed_vs_zero_pct,weighted_mean_abs_change,fallback_currency_months,changed_vote_rate,changed_vote_momentum,changed_vote_value
+0,dynamic3,1116,0,0.0,0.0,0,0,0,0
+0,maxcarry,1116,0,0.0,0.0,0,0,0,0
+1,dynamic3,1116,14,1.2544802867383513,0.0040535028383017774,0,0,13,1
+1,maxcarry,1116,0,0.0,0.0,0,0,13,1
+5,dynamic3,1116,50,4.480286738351254,0.015709802055361047,0,0,42,8
+5,maxcarry,1116,0,0.0,0.0,0,0,42,8
+20,dynamic3,1116,176,15.770609318996415,0.04913774544795313,0,2,154,22
+20,maxcarry,1116,2,0.17921146953405018,0.0018695400931370884,0,2,154,22

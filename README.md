@@ -1,5 +1,16 @@
 # Hedge or Not?
 
+> **Latest empirical experiment (2026-12-01):** [completed FX input-delay study](research/fx_delay_results.md),
+> 124 already-seen months, all 0/1/5/20-business-day delays and 1x/2x modeled costs.
+> A 20-day delay changes 15.8% of dynamic hedge decisions, with **no variance or tail-risk ranking reversals**.
+> Tiny mean-return order flips have wide uncertainty; every primary simultaneous variance band crosses zero.
+> Cached revised observations and hypothetical availability, not reconstructed historical releases.
+> Daily-reset synthetic overlay omits notional-resizing trades/costs; approximate 2015 weights
+> applied to 2006–2016 are a hindsight exposure scenario, not historical EFA replication.
+> [Protocol](research/fx_delay_protocol.md) · [full grid](results/fx_delay/computed/summary.csv) ·
+> [paired intervals](results/fx_delay/computed/paired_contrasts.csv) · [offline rerun](research/fx_delay_results.md#what-this-adds-and-how-to-reproduce).
+> Older results below are preserved historical analyses; they do not establish current novelty or untouched evaluation.
+
 ### Can a currency-hedging rule be rebuilt from three sentences of an ETF prospectus, and does it beat a simple static hedge?
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)

@@ -1,0 +1,22 @@
+{
+  "label": "Revised cached inputs; assumed availability dates, no historical vintages",
+  "scope": "1999-2016 spot/equity; preceding rates and PPP for warmup",
+  "raw_cache_sha256": {
+    "fred_macro.parquet": "e6d854d3d37565f35bf2a8cb95fe671e02e87733d91340136a4d433f6ccec764",
+    "ppp.parquet": "3e45abab22e6c02bdda4a6c44d5e53d3ca39abc6de3d354bafe7fca05d9f0e88",
+    "etf_close.parquet": "07446f50cea4bbf2e267ce5aca1ab44c96938dfc4da996a92d2a95c1645e3066"
+  },
+  "extract_sha256": {
+    "equity.csv": "986345dae8cfca4bbd691a2068bd8807334e051746415d34bbea99d6b899dc20",
+    "fair_events.csv": "fb889092c916839f3328a4f3c47cdb3efacc668612fa6f8429b0499ab92b33d5",
+    "rate_events.csv": "16273a8038138e97696533689e3f5d2b4129d6803effe3402acb5f9c05a65f9b",
+    "spot.csv": "4704d69d165fe965b22b5e8e4bbf2237a985924768f1c66001f2171004fa8031"
+  },
+  "acquisition": "Existing cache; exact original download timestamp unrecorded. data.download() can refresh from public sources but revised responses need not match these hashes.",
+  "sources": {
+    "spot": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=<series in fxhedge.macro.FX>",
+    "rates": "FRED OECD monthly 3-month rates (IDs in rate_events.csv)",
+    "PPP": "https://api.worldbank.org/v2/country/<ISO>/indicator/PA.NUS.PPP?format=json&per_page=5000",
+    "equity": "Yahoo adjusted EFA closes, pct_change(fill_method=None)"
+  }
+}

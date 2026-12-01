@@ -1,0 +1,14 @@
+{
+  "experiment": "fx-delay-v1",
+  "status": "exploratory; all history already seen",
+  "start": "2006-09-01",
+  "end": "2016-12-31",
+  "delays_bdays": [0, 1, 5, 20],
+  "rules": ["static0", "static50", "static100", "dynamic3", "maxcarry"],
+  "cost_multipliers": [1, 2],
+  "bootstrap_draws": 10000,
+  "bootstrap_mean_block_months": 6,
+  "bootstrap_seed": 20261201,
+  "confidence": 0.95,
+  "primary": "12 * sample variance(monthly dynamic3 return) minus 12 * sample variance(monthly static50 return)"
+}

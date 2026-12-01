@@ -38,7 +38,7 @@ def month_ends(idx: pd.DatetimeIndex) -> pd.DatetimeIndex:
 
 
 def votes(inp: dict) -> dict[str, pd.DataFrame]:
-    """Daily 0/1 votes ('1' = hedge this currency), each computed only from data up to that day."""
+    """Daily 0/1 votes ('1' = hedge this currency), computed from observations dated up to that day, not verified release times."""
     c, S, rates, ccys = inp["cfg"], inp["S"].ffill(), inp["rates"], inp["ccys"]
     v = {}
     v["rate"] = (rates[ccys].rsub(rates["USD"], axis=0) > 0).astype(float).where(rates[ccys].notna())

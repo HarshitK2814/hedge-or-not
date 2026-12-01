@@ -9,7 +9,7 @@ Instead we use the textbook constructions:
   T-bill for one day, i.e. the excess return a rolled bond future earns (ignoring roll-down).
 * Currencies: a 1-month forward held by a USD investor earns
   r_t = spot return (USD per FX) + (i_foreign - i_US) dt (covered interest parity).
-  OECD monthly 3-month interbank rates are lagged one month to respect publication dates.
+  OECD monthly 3-month interbank rates are shifted one month as an unverified availability assumption.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ def bond_excess_returns() -> pd.DataFrame:
 
 
 def monthly_rate_daily(series: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
-    """Monthly average rate (percent) for month m becomes usable on the first day of m+1."""
+    """Assume the monthly average (percent) is usable on the first day of m+1; not verified."""
     s = series.dropna() / 100
     s.index = s.index + pd.offsets.MonthBegin(1)
     return s.reindex(index.union(s.index)).ffill().reindex(index)

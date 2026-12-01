@@ -56,8 +56,8 @@ def etf_returns() -> pd.DataFrame:
 
 
 def ppp_daily(index: pd.DatetimeIndex) -> pd.DataFrame:
-    """Fair value in USD per unit of foreign currency = 1 / PPP (LCU per international $), point-in-time:
-    year-Y PPP is usable from 1 Jan of Y + ppp_lag_years."""
+    """Fair value in USD per unit of foreign currency = 1 / PPP (LCU per international $), using revised data:
+    year-Y PPP is assumed usable from 1 Jan of Y + ppp_lag_years. This is not a vintage."""
     c = cfg()
     p = pd.read_parquet(RAW / "ppp.parquet")
     ew = pd.Series(c["euro_ppp_weights"])

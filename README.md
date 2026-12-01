@@ -119,7 +119,7 @@ unhedged twin, and the fully hedged EAFE ETF beat both (0.63).
 
 Pre-registration frozen (hash `251c14117a04`) before 2017+ data could load; every run logged in
 [`research/experiment_log.md`](research/experiment_log.md); a look-ahead test checks that hedge ratios never change
-when later data change; the replication check on the time-varying part was added after the test and is labelled
+when later observation-dated data change (it does not verify releases or vintages); the replication check on the time-varying part was added after the test and is labelled
 post hoc.
 
 ## 7. Reproduce
@@ -250,3 +250,24 @@ $env:PYTHONPATH='src;qcore/src;../qengine/src'
 ```
 
 The diagnostic requires the project's cached FRED, ETF and PPP inputs; those raw data are not committed. Results depend on the cache vintage and coverage.
+
+## SEC methodology and point-in-time boundary (post hoc)
+
+The [January 2016 DDWM 497K](https://www.sec.gov/Archives/edgar/data/1350487/000119312516421050/d106426d497k.htm) is a historical disclosure, not proof of the current mandate or an exact recipe. The full mapping and local copy are in [institutional methodology](research/institutional_methodology.md).
+
+| 2016 disclosure | Implementation and limitation |
+|---|---|
+| Monthly 0–100% hedge, equally weighted rate, momentum and value signals | Our 0/1 votes, thresholds, month-end schedule and next-bar application are assumptions; not the disclosed full index formula. |
+| One-month forward-implied interest differences | Three-month monthly cash-rate proxies; no observed forward bid/ask or calibrated basis. |
+| 10/240-business-day spot momentum; spot over 20 days versus latest OECD PPP | Our averages and comparison rules are assumptions; World Bank PPP is revised and its two-year lag does not recover the historical vintage. |
+| Index applies published forward rates; fund expects forwards or futures | The historical daily linear carry overlay is not a contract ledger, and fixed exposures ignore holdings drift. |
+
+The [2026 N-CSR accession directory](https://www.sec.gov/Archives/edgar/data/1350487/000121465926007194/) was accessible, but its large report was not independently parsed here. No claim about DDWM positions, current mandate, or trade timing is based on it. A position snapshot alone would not establish executions or the signal rule.
+
+### Availability, provenance, and scenarios
+
+The [Federal Reserve H.10 page](https://www.federalreserve.gov/releases/h10/) states that the prior business week's daily rates are typically released Monday at 4:15 p.m. Eastern, or the next business day after a Monday federal holiday; weekly H.10 publication ceased May 22, 2006 to January 2009. This is the Federal Reserve schedule, not proof of when FRED or another vendor ingested each value. FRED observation dates and the downloaded current CSV do not establish historical release times or revisions. Do not backdate those values to their observations. After the relevant source release and ingestion, calculate the signal at the decision timestamp and use a later independently available execution price. The frozen month-end-close to next-close backtest does not establish this causality.
+
+[release_timing.py](src/fxhedge/release_timing.py) aligns one series of explicitly timestamped historical observations and revisions to timezone-aware decisions. It returns the observation, original release time, effective time, value and source; `release_lag_stress` compares user-selected extra delays (default 0, 1 and 7 calendar days). Missing history remains missing. Inputs must include genuine source/vintage release timestamps and values, including unusual closures; the code does not infer H.10 dates, validate vendor ingestion, or turn a present-day revised download into a historical vintage. Historical rates and World Bank PPP also need their own source-specific release timestamps and real-time values. [OECD](https://www.oecd.org/en/data/insights/data-explainers/2024/06/purchasing-power-parities---frequently-asked-questions-faqs.html) documents multiple PPP estimates and revisions; this does not establish World Bank dissemination dates. No point-in-time strategy rerun or lag-sensitivity performance is claimed without those inputs.
+
+[forward_accounting.py](src/fxhedge/forward_accounting.py) also provides a synthetic maturity stress: `F_basis = F_CIP * (1 + basis_bps/10000 * days/365)`, where positive basis is an annualized premium on USD per foreign-unit forward, not a universal market quote convention. Inverse quotes are converted to USD per foreign unit before applying the same economic shock; the inverse strike is `1/F_basis`. A short forward overlay on initial USD exposure is `h*(F_basis-S_end)/S_start`, added to the spot return. [BIS](https://www.bis.org/publications/qr-201609/covered-interest-parity-lost-understanding-cross-currency-basis) discusses deviations from CIP and balance-sheet constraints; this stress convention and size are ours. The fixture uses fixed notional and maturity settlement; no intraperiod mark, actual forwards, collateral, funding, counterparty, slippage, market impact or capacity. Zero costs are assumed for the fixture, not as an execution estimate. It does not change frozen performance or establish tradability.

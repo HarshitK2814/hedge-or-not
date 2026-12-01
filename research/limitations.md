@@ -14,3 +14,9 @@
 * **L7 Post-hoc analysis** (the time-varying replication check, fund-level Sharpes) is labelled as such and was
   not part of the pre-registration. After the test, a mislabelled row in the replication table
   ("unhedged(=0)" was the static-50% book) was renamed; no numbers changed.
+
+## Release and forward stress boundary (post hoc)
+
+H.10 observation dates are not vendor availability timestamps; the weekly release was suspended in 2006–2009. The monthly-rate first-day shift and PPP two-year shift are assumptions, not verified release schedules or vintages. The cached World Bank/FRED values can include revisions. See the README SEC mapping and source links. The release-timing helper requires explicit timezone-aware per-vintage timestamps and does not repair old outputs. Its additional delays are scenarios, not vendor history. A timestamped execution price and actual point-in-time data are still needed for a causal performance rerun.
+
+The basis helper is a synthetic fixed-notional maturity calculation in USD per foreign unit, with inverse-quote checks. It omits measured spreads, costs, collateral, funding, liquidity and capacity, and does not validate the historical linear proxy as a tradable forward.

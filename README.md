@@ -9,6 +9,8 @@
 ![Replication](https://img.shields.io/badge/match%20to%20live%20fund-0.92%20corr-0969da)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
+> **Rigor note (post hoc):** The published results below use a daily carry proxy, assumed data availability, and fixed currency weights. They are not an execution-quality forward backtest. See [accounting, timing and data audit](#rigor-audit-post-hoc).
+
 > **TL;DR.** A dynamic-currency-hedged equity ETF discloses in its summary prospectus that it sets a 0-100% hedge
 > ratio every month from three equally weighted signals: interest-rate differentials, 10/240-day momentum and PPP
 > value. We rebuilt the rule from that text alone with free FRED, OECD and World Bank data. **It tracks the live
@@ -68,7 +70,7 @@ flowchart LR
 
 ## 4. Results (locked test 2017-24, 96 months, net of 4-10 bp/yr hedging costs)
 
-**The reconstruction is faithful.**
+**The reconstruction is correlated with the fund; this does not establish a faithful replication.**
 
 | Our overlay vs a real fund's hedge effect (monthly) | Correlation | Tracking error |
 |---|---|---|
@@ -105,8 +107,7 @@ unhedged twin, and the fully hedged EAFE ETF beat both (0.63).
 
 ## 5. What we learned
 
-1. **A three-sentence disclosure is enough to rebuild a live product.** That is a useful finding about disclosure in
-   itself.
+1. **The reconstruction resembles the fund overlay**, but correlation alone does not establish an exact replication.
 2. **The dynamic rule lands on the static 50% line.** Its real benefit is risk reduction versus unhedged (2.3 pp
    less volatility, 6.6 pp smaller drawdown), not alpha.
 3. **2017-24 rewarded hedging everything.** US rates were above every foreign rate, so hedging earned carry while the
@@ -153,7 +154,7 @@ Currency Markets*, RFS · Politis & Romano (1994).
 
 *Research artifact, not investment advice.*
 
-## v2 (industry-grade upgrade)
+## v2 (expanded research benchmarks)
 
 v1 asked whether a prospectus-style vote rule beats static hedging. v2 benchmarks it against what currency-overlay desks use
 (minimum-variance and vol-capped hedge ratios), adds stress-aware costs, a tail-risk lens (CVaR, VaR backtests) and an overfitting audit.
@@ -218,3 +219,34 @@ export PREREG_HASH=b2e9a0e506a9
   && "$PY" scripts/v2/e1_conformal.py && "$PY" scripts/v2/e2_pysr.py && "$PY" scripts/v2/seen_period.py \
   && "$PY" scripts/v2/forward.py && "$PY" scripts/v2/make_results_v2.py
 ```
+
+
+## Rigor audit (post hoc)
+
+This audit adds checks without changing the frozen preregistrations, historical results or backtest code. Those results are simulated research, not live trading, and the 2017 onward period was already seen. The reference is [forward_accounting.py](src/fxhedge/forward_accounting.py); [diagnostics](scripts/rigor_diagnostics.py) produce the compact [summary](results/rigor/forward_proxy_summary.json).
+
+### Contract and timing
+
+Spot is USD per foreign unit. For a short forward selling a fixed foreign notional, zero-basis simple-rate parity gives `F = S0 * (1 + rUSD*T)/(1 + rFX*T)`, with `T = calendar_days/365`; its maturity overlay per initial USD exposure is `h*(F-S1)/S0`. A full hedge cancels the spot return at maturity, leaving forward points. This is a simplified maturity calculation, not an observed forward price or a daily mark-to-market. It ignores basis, bid/ask, collateral, margin and changes in exposure; [BIS explains why observed forwards can diverge from covered interest parity](https://www.bis.org/publications/qr-201609/covered-interest-parity-lost-understanding-cross-currency-basis).
+
+The historical backtest instead adds `-h * (spot_return + (rFX-rUSD)/252)` each observed bar. Signals use month-end closes and are applied on the next observed bar; rates in daily carry are shifted one bar. A test checks both and the overlay sign. Month-end close-to-next-close application assumes the month-end close is executable, which is optimistic unless a later execution price is used. The month-end sampler treats the last available observation as month-end, including a partial final month; the diagnostic conservatively excludes the final observed month.
+
+Using the local cached data as available, the post-hoc reference comparison covers 4,691 currency-months through September 2026 and excludes 1,321 with missing daily spot or rates. For full hedges, the median absolute gap is 3.11 bp and the 95th percentile is 17.32 bp per currency-month; the maximum is 152.26 bp. In the 2006–2016 choice period the corresponding values are 3.02 and 17.96 bp (1,188 currency-months); 2017 onward is already seen. These are **gross accounting differences**, not portfolio P&L, statistical significance, transaction costs, or evidence of an edge. The comparison also mixes daily rebalancing and monthly fixed-notional exposure, simple versus compounded spot changes, changing rates and day counts, so it does not isolate a single carry error. Costs, slippage, capacity and market impact are omitted from this diagnostic.
+
+### Benchmarks and limits
+
+- Static 0%, 50% and 100% are transparent reference portfolios; the rate-only vote is a simple carry baseline. [CIBC's currency-management discussion](https://www.cibcassetmanagement.com/email/assets/documents/pdfs/StratActCurrMan_En.pdf) discusses unhedged and 50% benchmarks; none is universally optimal.
+- MV60 uses a 60-month regression of EFA returns on currency excess returns, converts coefficients to hedge ratios and clips each to 0–100%. It is a portfolio-risk benchmark in the spirit of [Campbell, Serfaty-de Medeiros and Viceira](https://www.nber.org/system/files/working_papers/w13088/revisions/w13088.rev0.pdf), not a guaranteed constrained minimum: clipping an unconstrained multivariate solution need not solve the jointly constrained problem. It is sensitive to covariance estimates, correlated currencies and fixed weights. The vol cap targets each currency's residual FX volatility, not total portfolio volatility. Its GARCH instability is recorded in the v2 results.
+- Rates are monthly 3-month interbank proxies, not observed one-month forwards. Shifting a monthly average to the first day of the next month does **not** establish that the value was actually released then; revisions and publication lags can introduce look-ahead. PPP uses revised, not point-in-time, data despite a two-year lag. Release calendars and real-time vintages are needed before claiming a point-in-time backtest.
+- Currency spots can be stale or absent; the historical model forward-fills up to five bars and converts missing FX returns to zero. ETF and FX calendars may differ. The basket uses fixed, normalized weights and an EFA proxy rather than the fund's actual holdings; return aggregation and exposure drift are approximate. The diagnostic excludes observed gaps, but cannot detect stale vendor quotes or validate historical revisions.
+- Historical transaction and roll costs are assumptions, not measured fills; stress multipliers are scenarios. No bid/ask forward series, basis, collateral, liquidity or capacity model is available, so no execution or capacity claim follows. The reference diagnostic does not rerun strategy performance or change preregistered verdicts.
+
+To reproduce the audit with the local Windows environment:
+
+```powershell
+$env:PYTHONPATH='src;qcore/src;../qengine/src'
+../.venv-rigor/Scripts/python.exe scripts/rigor_diagnostics.py
+../.venv-rigor/Scripts/python.exe -m pytest -q
+```
+
+The diagnostic requires the project's cached FRED, ETF and PPP inputs; those raw data are not committed. Results depend on the cache vintage and coverage.

@@ -1,0 +1,32 @@
+{
+  "description": "Post-hoc gross full-hedge maturity overlay minus sum of daily proxy returns, bp of initial currency exposure",
+  "excluded_currency_months": 1321,
+  "currency_months": 4691,
+  "all": {
+    "n": 4691,
+    "first_end": "1971-02-26",
+    "last_end": "2026-09-30",
+    "mean_gap_bp": 0.094,
+    "median_abs_gap_bp": 3.11,
+    "p95_abs_gap_bp": 17.32,
+    "max_abs_gap_bp": 152.263
+  },
+  "choice_2006_2016": {
+    "n": 1188,
+    "first_end": "2006-01-31",
+    "last_end": "2016-12-30",
+    "mean_gap_bp": 0.522,
+    "median_abs_gap_bp": 3.023,
+    "p95_abs_gap_bp": 17.956,
+    "max_abs_gap_bp": 85.666
+  },
+  "seen_2017_onward": {
+    "n": 1053,
+    "first_end": "2017-01-31",
+    "last_end": "2026-09-30",
+    "mean_gap_bp": -0.024,
+    "median_abs_gap_bp": 2.067,
+    "p95_abs_gap_bp": 11.337,
+    "max_abs_gap_bp": 31.718
+  }
+}
